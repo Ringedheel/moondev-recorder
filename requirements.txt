@@ -1,0 +1,4 @@
+# The recorder is deliberately thin. No py-clob-client, no dotenv, no wallet
+# libraries — it never authenticates, so it never needs them.
+requests>=2.31
+websockets>=12.0

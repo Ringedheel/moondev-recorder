@@ -1,0 +1,14 @@
+[Unit]
+Description=Convergence logger - %i 15m (passive, full window, every tick)
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+[Service]
+User=root
+WorkingDirectory=/root/moondev-5min-sniper
+Environment=SYMBOL=%i LOG_DURATION=900 PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 logger_v24.py
+Restart=on-failure
+RestartSec=10
+[Install]
+WantedBy=multi-user.target
