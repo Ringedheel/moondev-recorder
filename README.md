@@ -163,6 +163,24 @@ across 8 loggers, and is worth reading before you rely on any of these columns.
 python3 tests/test_recorder.py    # offline; no network, no keys
 ```
 
+## Analysing a tape
+
+The tape answers per-second questions, but most strategy questions are per-window.
+`extract_windows.py` collapses each window to one row — its state at a checkpoint plus
+its outcome — and `plot_flips.py` renders the first question worth asking of it: **how
+often does the side leading early go on to lose?**
+
+```bash
+python3 tools/extract_windows.py windows.csv data/convergence_*.jsonl
+python3 tools/plot_flips.py windows.csv -o flips.png
+```
+
+`docs/flips_20260729.png` is that figure on 1,298 settled windows across all four
+markets and both durations. Its headline: **a third of early leaders lose**, and while
+the model's `Φ(z)` tracks reality well up to about 0.75σ of lead, past that it becomes
+badly overconfident — at 1.5–2σ it predicts a 4% flip risk where the tape measures 19%.
+Crypto windows have fatter tails than the Gaussian the fair value assumes.
+
 ## Known limits
 
 Measured, reproducible, and deliberately **not** fixed here — changing them would
