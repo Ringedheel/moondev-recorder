@@ -193,9 +193,13 @@ tape already collected. Full evidence in `docs/HEALTH_2026-07-29.md`.
    are computed *before* rounding and remain correct — but do not recompute anything
    from `cush`, `cl`, `strike`, `bmid` or `basis` on XRP.
 2. **A null book doesn't say why.** A rate-limited 429, a timeout and a genuinely
-   empty book all land as `null`. Across 8 concurrent loggers, simultaneous
-   book-fetch failures run 15–24× above chance — the signature of shared rate
-   limiting — but the tape can't prove it, because the reason is discarded.
+   empty book all land as `null`. This is the most consequential unfixed item: the
+   null rate runs 60% in the final 15 seconds of a window and ~1% mid-window, and
+   because prices only go rich near expiry, roughly a third of all rich ticks fall in
+   the blind spot. Whether that is the book genuinely emptying at settlement or
+   `get_order_book` throwing away a usable book when one side thins out
+   (`if not bids or not asks`) cannot be told from the tape as it stands. Cross-process
+   contention is real but second-order (~1.9× after controlling for window phase).
 3. **~40–60% of windows never get an outcome.** The 30-minute patience budget is too
    short for Gamma to publish a decisive `outcomePrices`. The summary row is written
    with `outcome: null`, so the loss is visible, but it is large.

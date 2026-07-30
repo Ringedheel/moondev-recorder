@@ -45,11 +45,14 @@ def safe_get(url, params=None, timeout=10):
 
     NOTE (measured, see docs/HEALTH_2026-07-29.md): this returns the response
     object on ANY status, so callers that only check `status_code != 200` turn a
-    429 into an indistinguishable None. Book-fetch failures across the eight
-    logger processes are 15-24x more simultaneous than chance, which is the
-    signature of shared rate limiting — but the tape cannot currently tell you
-    that, because the reason is dropped here. Kept as-is on purpose: adding a
-    reason field changes the row schema.
+    429 into an indistinguishable None. That blindness is the single most
+    consequential gap in the tape: the null-book rate is ~1% mid-window and 60% in
+    the final 15 seconds, and nobody can currently tell whether the late nulls are
+    the CLOB emptying at settlement or get_order_book discarding a usable
+    one-sided book. Cross-process contention exists but is second-order (~1.9x
+    after controlling for window phase — an earlier 15-24x figure did not control
+    for it and was wrong). Kept as-is on purpose: adding a reason field changes
+    the row schema.
     """
     try:
         return requests.get(url, params=params, timeout=timeout)
